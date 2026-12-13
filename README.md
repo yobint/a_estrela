@@ -1,6 +1,7 @@
 # Estrutura de Dados - Terceira nota - Implementação de A*
 
 Társis Lima Gomes da Silva
+
 20250019910
 
 Implementação do algoritmo A* para encontrar o menor caminho entre dois pontos
@@ -61,6 +62,7 @@ O mapa precisa caber em 100×100. Início e fim precisam estar em células livre
 
 Rodando `./aestrela` e inserindo as informações uma por uma:
 
+```
 Largura e altura: 5 5
 Mapa ('#' parede, '.' livre):
 .....
@@ -70,6 +72,7 @@ Mapa ('#' parede, '.' livre):
 .....
 Inicio (x y): 0 0
 Fim (x y): 4 4
+```
 
 Ou com o arquivo `mapa.txt`:
 
