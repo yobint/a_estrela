@@ -177,6 +177,8 @@ Resultado a_estrela(const Mapa *m, Ponto ini, Ponto fim) {
     if (fila == NULL) return r;
 
     g[ini.y][ini.x] = 0;
+    
+    // fila remove o maior, então precisa de prioridade negativa para remover o menor
     insere_FilaPrio(fila, ini, -heuristica(ini, fim));
 
     while (!estaVazia_FilaPrio(fila)) {
@@ -208,26 +210,59 @@ Resultado a_estrela(const Mapa *m, Ponto ini, Ponto fim) {
     }
 
     if (g[fim.y][fim.x] != INT_MAX) {
-        int tam = 0;
+        int tamanho_caminho = 0;
         Ponto p = fim;
 
-        while (1) {
-            tam = tam + 1;
-            if (p.x == ini.x && p.y == ini.y) break;
+        while (p.x != -1 && p.y != -1) {
+            tamanho_caminho++;
             p = anterior[p.y][p.x];
         }
 
-        r.caminho = malloc(tam * sizeof(Ponto));
-        r.tamanho = tam;
+        r.caminho = malloc(tamanho_caminho * sizeof(Ponto));
+        if (r.caminho == NULL) {
+            libera_FilaPrio(fila);
+            return r;
+        }
 
+        r.tamanho = tamanho_caminho;
         p = fim;
-        for (i = tam - 1; i >= 0; i--) {
+        for (i = tamanho_caminho - 1; i >= 0; i--) {
             r.caminho[i] = p;
             p = anterior[p.y][p.x];
         }
     }
-
     libera_FilaPrio(fila);
     return r;
+}
+
+/* Gerar caminho/resposta no mapa em grade */
+void desenhar_mapa(const Mapa *m, const Resultado *r, Ponto ini, Ponto fim) {
+    char tela[MAPA_MAX_LINHAS][MAPA_MAX_COLUNAS];
+    int x, y, i;
+
+    for (y = 0; y < m->altura; y++) {
+        for (x = 0; x < m->largura; x++) {
+            if (m->celulas[y][x] == 1) {
+                tela[y][x] = '#';
+            } else {
+                tela[y][x] = '.';
+            }
+        }
+    }
+
+    for (i = 0; i < r->tamanho; i++) {
+        tela[r->caminho[i].y][r->caminho[i].x] = '*';
+    }
+
+    // Início e fim por último, para não serem sobrescritos pelo caminho
+    tela[ini.y][ini.x] = 'A';
+    tela[fim.y][fim.x] = 'B';
+
+    for (y = 0; y < m->altura; y++) {
+        for (x = 0; x < m->largura; x++) {
+            printf("%c", tela[y][x]);
+        }
+        printf("\n");
+    }
 }
 
