@@ -20,15 +20,13 @@ gcc -Wall -Wextra -std=c11 -o aestrela main.c aestrela.c
 
 Há duas formas de rodar:
 
-### Com arquivo de entrada (recomendado)
+### Com arquivo de entrada, para evitar erros de digitação
 
-Salve o mapa e as coordenadas num arquivo `.txt` (veja o exemplo abaixo) e rode:
+Salve as dimensões, o mapa e as coordenadas, respectivamente, num arquivo `.txt` e rode:
 
 ```
 ./aestrela < mapa.txt
 ```
-
-Evita erros de digitação e o trabalho de redigitar o mapa a cada teste.
 
 ### Digitando pelo terminal
 
