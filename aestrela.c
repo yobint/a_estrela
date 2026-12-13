@@ -1,11 +1,11 @@
 #include "aestrela.h"
 #include <stdlib.h>
-#include <math.h>
+#include <limits.h>
+#include <stdio.h>
 
-/* ============================================================
-   Fila de prioridade sobre vetor ordenado
-   (baseado em Ensino-UFPB/exemplosed1, 06-fila-prioridade)
-   ============================================================ */
+
+
+/*Fila de prioridade*/
 
 struct fila_prioridade {
     int qtd;
@@ -84,13 +84,150 @@ int consulta_FilaPrio(FilaPrio* fp, Ponto *ponto) {
     return 1;
 }
 
-/* ============================================================
-   Destruicao do resultado do A*
-   ============================================================ */
-
 void libera_resultado(Resultado *r) {
     free(r->caminho);
     r->caminho = NULL;
     r->tamanho = 0;
     r->nos_explorados = 0;
 }
+
+/* Heurística de Manhattan */
+
+static int heuristica(Ponto a, Ponto b) {
+    int dx = a.x - b.x;
+    int dy = a.y - b.y;
+    if (dx < 0) dx = -dx;
+    if (dy < 0) dy = -dy;
+    return dx + dy;
+}
+
+/*Para obter os vizinhos:*/
+
+static int obter_vizinhos(const Mapa *m, Ponto atual, Ponto *viz) {
+    int qtd = 0;
+    int nx, ny;
+
+    // Lados
+    nx = atual.x + 1;
+    ny = atual.y;
+    if (nx >= 0 && nx < m->largura &&
+        ny >= 0 && ny < m->altura &&
+        m->celulas[ny][nx] == 0) {
+        viz[qtd].x = nx;
+        viz[qtd].y = ny;
+        qtd = qtd + 1;
+    }
+
+    nx = atual.x - 1;
+    ny = atual.y;
+    if (nx >= 0 && nx < m->largura &&
+        ny >= 0 && ny < m->altura &&
+        m->celulas[ny][nx] == 0) {
+        viz[qtd].x = nx;
+        viz[qtd].y = ny;
+        qtd = qtd + 1;
+    }
+
+    // baixo
+    nx = atual.x;
+    ny = atual.y + 1;
+    if (nx >= 0 && nx < m->largura &&
+        ny >= 0 && ny < m->altura &&
+        m->celulas[ny][nx] == 0) {
+        viz[qtd].x = nx;
+        viz[qtd].y = ny;
+        qtd = qtd + 1;
+    }
+
+    // cima
+    nx = atual.x;
+    ny = atual.y - 1;
+    if (nx >= 0 && nx < m->largura &&
+        ny >= 0 && ny < m->altura &&
+        m->celulas[ny][nx] == 0) {
+        viz[qtd].x = nx;
+        viz[qtd].y = ny;
+        qtd = qtd + 1;
+    }
+
+    return qtd;
+}
+
+/* A* */
+
+Resultado a_estrela(const Mapa *m, Ponto ini, Ponto fim) {
+    Resultado r;
+    r.caminho = NULL;
+    r.tamanho = 0;
+    r.nos_explorados = 0;
+
+    int g[MAPA_MAX_LINHAS][MAPA_MAX_COLUNAS];
+    Ponto anterior[MAPA_MAX_LINHAS][MAPA_MAX_COLUNAS];
+    int x, y, i;
+
+    for (y = 0; y < m->altura; y++) {
+        for (x = 0; x < m->largura; x++) {
+            g[y][x] = INT_MAX;
+            anterior[y][x].x = -1;
+            anterior[y][x].y = -1;
+        }
+    }
+
+    FilaPrio *fila = cria_FilaPrio(MAPA_MAX_LINHAS * MAPA_MAX_COLUNAS);
+    if (fila == NULL) return r;
+
+    g[ini.y][ini.x] = 0;
+    insere_FilaPrio(fila, ini, -heuristica(ini, fim));
+
+    while (!estaVazia_FilaPrio(fila)) {
+        Ponto atual;
+        consulta_FilaPrio(fila, &atual);
+        remove_FilaPrio(fila);
+
+        r.nos_explorados = r.nos_explorados + 1;
+
+        if (atual.x == fim.x && atual.y == fim.y) {
+            break;
+        }
+
+        Ponto viz[4];
+        int qtd = obter_vizinhos(m, atual, viz);
+
+        for (i = 0; i < qtd; i++) {
+            Ponto prox = viz[i];
+            int novo_custo = g[atual.y][atual.x] + 1;
+
+            if (novo_custo < g[prox.y][prox.x]) {
+                g[prox.y][prox.x] = novo_custo;
+                anterior[prox.y][prox.x] = atual;
+
+                int prio = novo_custo + heuristica(prox, fim);
+                insere_FilaPrio(fila, prox, -prio);
+            }
+        }
+    }
+
+    if (g[fim.y][fim.x] != INT_MAX) {
+        int tam = 0;
+        Ponto p = fim;
+
+        while (1) {
+            tam = tam + 1;
+            if (p.x == ini.x && p.y == ini.y) break;
+            p = anterior[p.y][p.x];
+        }
+
+        r.caminho = malloc(tam * sizeof(Ponto));
+        r.tamanho = tam;
+
+        p = fim;
+        for (i = tam - 1; i >= 0; i--) {
+            r.caminho[i] = p;
+            p = anterior[p.y][p.x];
+        }
+    }
+
+    libera_FilaPrio(fila);
+    return r;
+}
+
