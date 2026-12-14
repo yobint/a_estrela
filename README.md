@@ -8,7 +8,7 @@ numa grade com obstáculos. O programa lê o mapa, a posição inicial e a final
 imprime o comprimento do caminho, o mapa desenhado com o caminho marcado, e
 quantas posições o algoritmo explorou.
 
-Vídeo: 
+Vídeo: https://drive.google.com/file/d/1L0A9i8fI6IILAT_3YiqHu5HYrl5yvh9l/
 
 ## Compilar
 
